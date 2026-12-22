@@ -21,8 +21,8 @@ import secrets
 import subprocess
 import sys
 
-DEFAULT_URL = "https://github.com/lcandy2/sim-agentation"
-DEFAULT_FROM = "0.1.1"
+DEFAULT_URL = "https://github.com/derek-eliza/sim-agentation"
+DEFAULT_FROM = "0.2.3-fork.2"
 DEFAULT_PRODUCT = "SimAgentationPlus"
 
 
