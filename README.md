@@ -63,16 +63,25 @@ pnpm start    # app/host/.build/debug/sim-agentation serve --open
 
 `app/scripts/package.sh` builds the release tarball the plugins install.
 
-The page opens on http://localhost:38470. The first time, click **Keep me signed in** and approve with Touch ID or your Mac's password. That browser then stays signed in on this Mac, through restarts and updates, on any port. **Just this time** signs in a guest until the host restarts. Once signed in, pick a simulator on the left. A simulator that is shut down shows a **Start** button.
-
-To sign out, use **Sign Out** in the inspector's info tab, or run `sim-agentation sign-out` to forget every browser you've kept signed in.
-
-Safari, Chrome and other Chromium browsers can stay signed in. In any other browser, and on Linux, sign in with a password: ask your agent for the sign-in command (`app/host/.build/debug/sim-agentation pair` for a source build), run it in your terminal and enter the password it shows with the username `sim-agentation`. The password changes when the host restarts.
+The page opens on http://localhost:38470. [Sign in](#signing-in), then pick a simulator on the left. A simulator that is shut down shows a **Start** button.
 
 After a restart, annotations saved earlier wait on the page until you click **Send to Agent**, so your agent only acts on notes you've checked.
 
 > [!TIP]
 > While `pnpm start` runs, `pnpm dev` adds hot reload: the page on 38470 loads the UI from the Vite dev server on 38472, so edits show up without a reload.
+
+### Signing in
+
+On a Mac, click **Keep me signed in** and approve with Touch ID or your Mac's password. That browser then stays signed in on this Mac, through restarts and updates, on any port. **Just this time** signs in a guest until the host restarts.
+
+Safari, Chrome and other Chromium browsers can stay signed in. In any other browser, and on Linux, sign in with a password:
+
+1. In a terminal on the machine that runs SimAgentation, run `curl http://localhost:38470`. It prints the sign-in command for your installation.
+2. Run that command to get the password, which changes when the host restarts.
+3. On a Mac, click **Use a password instead** on the page. On Linux, reload the page.
+4. Enter the username `sim-agentation` and the password.
+
+To sign out, click **Sign Out** in the inspector's info tab. To sign out every browser you've kept signed in, run the command that step 1 prints with `sign-out` in place of `pair`. A password sign-in has no **Sign Out** button. It ends when you quit the browser.
 
 ### Linux
 
