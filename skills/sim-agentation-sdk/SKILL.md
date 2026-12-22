@@ -14,8 +14,8 @@ Everything in the SDK compiles out of Release builds: `.simAgentation()` and `.s
 
 |                    |                                                                               |
 | ------------------ | ----------------------------------------------------------------------------- |
-| Package URL        | `https://github.com/lcandy2/sim-agentation`                                   |
-| Version            | from `0.1.1` (up to next major)                                               |
+| Package URL        | `https://github.com/derek-eliza/sim-agentation`                               |
+| Version            | from `0.2.3-fork.1` (up to next major)                                        |
 | Package identity   | `sim-agentation`                                                              |
 | Product and module | `SimAgentationPlus` (the package's only library)                              |
 | Platforms          | iOS and iPadOS 17, Mac Catalyst 17, macOS 14, tvOS 17, watchOS 10, visionOS 1 |
@@ -35,7 +35,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 
   ```swift
   dependencies: [
-      .package(url: "https://github.com/lcandy2/sim-agentation", from: "0.1.1"),
+      .package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.1"),
   ],
   // in the feature target:
   .target(name: "AppFeature", dependencies: [
@@ -50,8 +50,8 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
   ```yaml
   packages:
     sim-agentation:
-      url: https://github.com/lcandy2/sim-agentation
-      from: 0.1.1
+      url: https://github.com/derek-eliza/sim-agentation
+      from: 0.2.3-fork.1
   targets:
     App:
       dependencies:
@@ -64,7 +64,8 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 - **A plain `.xcodeproj`** with the views in an app target: run the bundled script. It edits `project.pbxproj` the way Xcode's File > Add Package Dependencies does (package reference, product dependency, Frameworks phase) and leaves the rest of the file untouched. Hand-editing that file is easy to get subtly wrong, which is why the script exists.
 
   ```sh
-  python3 <this skill>/scripts/add_package.py App.xcodeproj --target App
+  python3 <this skill>/scripts/add_package.py App.xcodeproj --target App \
+    --url https://github.com/derek-eliza/sim-agentation --from 0.2.3-fork.1
   xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
   ```
 

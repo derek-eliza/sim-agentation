@@ -19,11 +19,16 @@ Annotate a running iOS simulator in your browser, and hand the notes to your cod
 
 </div>
 
+> [!IMPORTANT]
+> This is a fork of [lcandy2/sim-agentation](https://github.com/lcandy2/sim-agentation) with security fixes that are waiting for review upstream ([#13](https://github.com/lcandy2/sim-agentation/pull/13), [#14](https://github.com/lcandy2/sim-agentation/pull/14), [#15](https://github.com/lcandy2/sim-agentation/pull/15)). Install it from here, not from Homebrew: the Homebrew version doesn't have them. Once upstream releases the fixes, switch back to upstream.
+>
+> If you already added upstream's plugin, remove it first: `claude plugin marketplace remove sim-agentation` or `codex plugin marketplace remove sim-agentation`.
+
 > [!TIP]
 > Let your agent set it up. Paste this into Claude Code, Codex, Cursor or any other coding agent:
 >
 > ```
-> Set up SimAgentation for me by following https://github.com/lcandy2/sim-agentation/raw/refs/heads/main/SETUP.md
+> Set up SimAgentation for me by following https://github.com/derek-eliza/sim-agentation/raw/refs/heads/main/SETUP.md
 > ```
 
 SimAgentation is [Agentation](https://agentation.com) for iOS. Freeze the simulator's screen, click an element or drag a box around anything, and write what should change. Your agent gets the element, the screen it is on, strings to search the source for, and two screenshots: the whole screen with the box drawn in red, and a close-up of the box.
@@ -46,14 +51,7 @@ Your app needs no SDK. Everything comes from the simulator's accessibility tree,
 
 You need macOS on Apple Silicon with Xcode 26 (27.1 for iPhone Duo), or x86-64 Linux with [x86Sim](#linux). [SETUP.md](SETUP.md) walks an agent through everything below; the prompt at the top of this page hands it over.
 
-With an agent, the [plugin](#connect-an-agent) is all you need: it brings SimAgentation along. On its own, install it with Homebrew:
-
-```sh
-brew install lcandy2/tap/sim-agentation
-sim-agentation serve --open
-```
-
-`brew services start sim-agentation` keeps it running in the background instead.
+The [plugin](#connect-an-agent) is all you need: it brings SimAgentation along, and starts it when your agent first uses it.
 
 To build from source you also need Node with [pnpm](https://pnpm.io). From the repo:
 
@@ -63,9 +61,9 @@ pnpm build    # the UI into app/web/dist, then the Swift binary
 pnpm start    # app/host/.build/debug/sim-agentation serve --open
 ```
 
-`app/scripts/package.sh` builds the release tarball the formula and the plugins install. To release, run the Release workflow in the Actions tab with the new version: it sets the version everywhere, publishes the release, and points the Homebrew formula at it; the plugins follow from main.
+`app/scripts/package.sh` builds the release tarball the plugins install.
 
-The page opens on http://localhost:38470. Run `sim-agentation pair` in your terminal and enter the displayed password in the browser with the username `sim-agentation`. For a source build, run `app/host/.build/debug/sim-agentation pair`. Pair again after restarting the host. Once signed in, pick a simulator on the left. A simulator that is shut down shows a **Start** button.
+The page opens on http://localhost:38470 and asks you to sign in. Ask your agent for the sign-in command, or cancel the browser's prompt and the page shows it. Run it in your terminal, approve it with Touch ID or your Mac's password, then enter the username `sim-agentation` and the password it shows. Sign in again after the host restarts. Once signed in, pick a simulator on the left. A simulator that is shut down shows a **Start** button.
 
 > [!TIP]
 > While `pnpm start` runs, `pnpm dev` adds hot reload: the page on 38470 loads the UI from the Vite dev server on 38472, so edits show up without a reload.
@@ -106,20 +104,20 @@ Rotated devices work too, and the screenshots go to the agent upright. Click **C
 
 ### Shortcuts
 
-| Keys | What they do |
-|---|---|
-| ⇧⌘D | Design Mode, in and out |
-| `A`, `I` | Design Mode, Interact |
-| ↑ ↓ | The parent element, and back (Design Mode) |
-| `R` | Refresh the frozen screen (Design Mode) |
-| ↩ | Add the note (⇧↩: a new line) |
-| Esc | Drop the selection, then leave Design Mode |
-| `S` | Compare the SDK's view tree with the pixel fallback |
-| ⌘S, ⌘R, ⌃⌘C | Save, record or copy the screen |
-| ⇧⌘H, ⌘L | Home, lock |
-| ⌘← ⌘→ | Rotate left, right |
-| ⌘↑ ⌘↓ | Volume up, down |
-| ⌘=, ⌘-, ⌘4 | Zoom in, out, fit |
+| Keys        | What they do                                        |
+| ----------- | --------------------------------------------------- |
+| ⇧⌘D         | Design Mode, in and out                             |
+| `A`, `I`    | Design Mode, Interact                               |
+| ↑ ↓         | The parent element, and back (Design Mode)          |
+| `R`         | Refresh the frozen screen (Design Mode)             |
+| ↩           | Add the note (⇧↩: a new line)                       |
+| Esc         | Drop the selection, then leave Design Mode          |
+| `S`         | Compare the SDK's view tree with the pixel fallback |
+| ⌘S, ⌘R, ⌃⌘C | Save, record or copy the screen                     |
+| ⇧⌘H, ⌘L     | Home, lock                                          |
+| ⌘← ⌘→       | Rotate left, right                                  |
+| ⌘↑ ⌘↓       | Volume up, down                                     |
+| ⌘=, ⌘-, ⌘4  | Zoom in, out, fit                                   |
 
 The rest of Simulator.app's shortcuts (shake, appearance, text size, Face ID) work too; **…** lists them all.
 
@@ -149,38 +147,33 @@ This repository is a plugin marketplace for all three.
 
 ```sh
 # Claude Code
-/plugin marketplace add lcandy2/sim-agentation
+/plugin marketplace add derek-eliza/sim-agentation
 /plugin install sim-agentation@sim-agentation
 
 # Codex
-codex plugin marketplace add https://github.com/lcandy2/sim-agentation.git
+codex plugin marketplace add https://github.com/derek-eliza/sim-agentation.git
 codex plugin add sim-agentation@sim-agentation
 ```
 
 In Cursor, add the plugin from this repository as [Cursor's guide](https://cursor.com/docs/plugins#installing-plugins) describes.
 
-The first time the plugin's MCP server starts, it downloads the SimAgentation release that matches the plugin (about 2 MB), checks it against the release's SHA-256, and keeps it in `~/Library/Caches/sim-agentation`. An installed copy of the same version, from Homebrew for instance, is used instead, and `SIM_AGENTATION_BIN` points it at a build of your own. The server also starts the page on http://localhost:38470 when it isn't running; open it in your browser.
+The first time the plugin's MCP server starts, it downloads the SimAgentation release that matches the plugin (about 2 MB), checks it against the release's SHA-256, and keeps it in `~/Library/Caches/sim-agentation`. `SIM_AGENTATION_BIN` points it at a build of your own. The server also starts the page on http://localhost:38470 when it isn't running; open it in your browser.
 
 ### The skills: npx skills
 
 The [skills CLI](https://github.com/vercel-labs/skills) installs them into Claude Code, Codex, Cursor and the other agents it supports:
 
 ```sh
-npx skills add lcandy2/sim-agentation                          # both skills
-npx skills add lcandy2/sim-agentation --skill sim-agentation   # one of them
-npx skills add lcandy2/sim-agentation -a claude-code -a codex  # for these agents only
+npx skills add derek-eliza/sim-agentation                          # both skills
+npx skills add derek-eliza/sim-agentation --skill sim-agentation   # one of them
+npx skills add derek-eliza/sim-agentation -a claude-code -a codex  # for these agents only
 ```
 
 They live in [`skills/`](skills). `sim-agentation` works through annotations: what each line of one tells the agent, how to find code whose label was built at runtime, and when to reply instead of editing. `sim-agentation-sdk` adds the SDK to an app, with a script that adds the package to a plain `.xcodeproj`.
 
 ### The MCP server
 
-```sh
-claude mcp add sim-agentation -- sim-agentation mcp
-codex mcp add sim-agentation -- sim-agentation mcp
-```
-
-Any client that runs a stdio MCP server takes the same command. The server starts the web server if it isn't running. From a source build, the command is `/path/to/Sim-Agentation/app/host/.build/debug/sim-agentation mcp`.
+Any client that runs a stdio MCP server can use the entry in [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), which downloads this fork's release and runs it. The server starts the web server if it isn't running. From a source build, the command is `/path/to/Sim-Agentation/app/host/.build/debug/sim-agentation mcp`.
 
 ### Annotations as you send them
 
@@ -198,15 +191,15 @@ If several sessions get the same annotation, the first to acknowledge it takes i
 
 ### Tools
 
-| Tool | What it does |
-|---|---|
-| `sim_get_pending` | Pending annotations, with element info and screenshot paths |
-| `sim_get_all` | All annotations, finished ones included |
-| `sim_watch` | Waits until you add an annotation, then returns the pending list |
-| `sim_acknowledge` | Marks one as in progress, for this session alone |
-| `sim_resolve` | Marks one as fixed, with a summary |
-| `sim_dismiss` | Declines one, with the reason |
-| `sim_reply` | Posts a message on one |
+| Tool              | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `sim_get_pending` | Pending annotations, with element info and screenshot paths      |
+| `sim_get_all`     | All annotations, finished ones included                          |
+| `sim_watch`       | Waits until you add an annotation, then returns the pending list |
+| `sim_acknowledge` | Marks one as in progress, for this session alone                 |
+| `sim_resolve`     | Marks one as fixed, with a summary                               |
+| `sim_dismiss`     | Declines one, with the reason                                    |
+| `sim_reply`       | Posts a message on one                                           |
 
 Status changes and replies show up in the browser's inspector.
 
@@ -216,10 +209,10 @@ Add SimAgentationPlus to an app you build yourself for exact selections and sour
 
 It builds for every Apple platform: iOS and iPadOS 17, Mac Catalyst 17, macOS 14, tvOS 17, watchOS 10 and visionOS 1, or later. Where UIKit draws the interface it walks the views and layers; on macOS and watchOS it reports the `.simTag()` views only.
 
-In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/lcandy2/sim-agentation`, and add SimAgentationPlus, the package's one library, to your app target. In a `Package.swift`:
+In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/derek-eliza/sim-agentation`, and add SimAgentationPlus, the package's one library, to your app target. In a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/lcandy2/sim-agentation", from: "0.2.1"),
+.package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.1"),
 // in your target's dependencies:
 .product(name: "SimAgentationPlus", package: "sim-agentation"),
 ```
@@ -246,18 +239,18 @@ When the app in front has the SDK, parents come from the real view and layer tre
 
 ## Configuration
 
-| Variable | Default |
-|---|---|
-| `SIM_AGENTATION_PORT` | `38470` |
-| `SIM_AGENTATION_HOME` | `sim-agentation` in the temporary directory: annotations and their screenshots, kept through a restart of the host but not of the Mac |
-| `SIM_AGENTATION_WEB` | the repo's `app/web/` directory (the UI) |
-| `SIM_AGENTATION_SDK_URL` | `http://127.0.0.1:38471` |
-| `SIM_AGENTATION_ORIGINS` | none: more origins the page may load from, comma separated, for a reverse proxy |
-| `AGENT_SIM` | `agent-sim` on the `PATH` (Linux) |
-| `X86SIM_DATA` | `~/.local/share/x86sim`, where x86Sim keeps its phones (Linux) |
-| `SIM_AGENTATION_TURBOJPEG` | `libturbojpeg.so.0` from the system's library path (Linux) |
-| `SIM_AGENTATION_VAAPI` | `1`; `0` encodes video on the CPU (Linux) |
-| `SIM_AGENTATION_VAAPI_DEVICE` | the first render node, such as `/dev/dri/renderD128` (Linux) |
+| Variable                      | Default                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `SIM_AGENTATION_PORT`         | `38470`                                                                                                                               |
+| `SIM_AGENTATION_HOME`         | `sim-agentation` in the temporary directory: annotations and their screenshots, kept through a restart of the host but not of the Mac |
+| `SIM_AGENTATION_WEB`          | the repo's `app/web/` directory (the UI)                                                                                              |
+| `SIM_AGENTATION_SDK_URL`      | `http://127.0.0.1:38471`                                                                                                              |
+| `SIM_AGENTATION_ORIGINS`      | none: more origins the page may load from, comma separated, for a reverse proxy                                                       |
+| `AGENT_SIM`                   | `agent-sim` on the `PATH` (Linux)                                                                                                     |
+| `X86SIM_DATA`                 | `~/.local/share/x86sim`, where x86Sim keeps its phones (Linux)                                                                        |
+| `SIM_AGENTATION_TURBOJPEG`    | `libturbojpeg.so.0` from the system's library path (Linux)                                                                            |
+| `SIM_AGENTATION_VAAPI`        | `1`; `0` encodes video on the CPU (Linux)                                                                                             |
+| `SIM_AGENTATION_VAAPI_DEVICE` | the first render node, such as `/dev/dri/renderD128` (Linux)                                                                          |
 
 Rendered device chrome is cached in `~/Library/Caches/sim-agentation` (`~/.cache/sim-agentation` on Linux).
 
@@ -265,16 +258,16 @@ Rendered device chrome is cached in `~/Library/Caches/sim-agentation` (`~/.cache
 
 One Swift binary, built from `app/host/`, runs everything. It serves the page and its API from `app/web/dist`, speaks MCP, and drives the simulator through a native bridge that streams the screen, sends input and reads the accessibility tree.
 
-| Path | What's there |
-|---|---|
-| [`app/host/Sources/sim-agentation`](app/host/Sources/sim-agentation) | The server, the MCP server, stream sessions, iPhone Duo and its 3D scene |
-| [`app/host/Sources/SimBridge`](app/host/Sources/SimBridge) | The simulator bridge: screen capture, encoding, input, accessibility |
+| Path                                                                                                                                                     | What's there                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`app/host/Sources/sim-agentation`](app/host/Sources/sim-agentation)                                                                                     | The server, the MCP server, stream sessions, iPhone Duo and its 3D scene             |
+| [`app/host/Sources/SimBridge`](app/host/Sources/SimBridge)                                                                                               | The simulator bridge: screen capture, encoding, input, accessibility                 |
 | [`app/host/Sources/SimBridge/Linux`](app/host/Sources/SimBridge/Linux), [`app/host/Sources/sim-agentation/Linux`](app/host/Sources/sim-agentation/Linux) | The same types over x86Sim phones, built in place of the macOS-only sources on Linux |
-| [`app/host/Guest/HingeControl`](app/host/Guest/HingeControl) | The helper that runs inside the simulator for iPhone Duo |
-| [`app/web/src`](app/web/src) | The Svelte UI, built by Vite into `app/web/dist` |
-| [`Sources/SimAgentationPlus`](Sources/SimAgentationPlus) | The optional in-app SDK, packaged by the root [`Package.swift`](Package.swift) |
-| [`assets/examples/DemoApp`](assets/examples/DemoApp) | A sample app that uses the SDK |
-| [`skills`](skills) | Agent skills for working through annotations and for adding the SDK |
+| [`app/host/Guest/HingeControl`](app/host/Guest/HingeControl)                                                                                             | The helper that runs inside the simulator for iPhone Duo                             |
+| [`app/web/src`](app/web/src)                                                                                                                             | The Svelte UI, built by Vite into `app/web/dist`                                     |
+| [`Sources/SimAgentationPlus`](Sources/SimAgentationPlus)                                                                                                 | The optional in-app SDK, packaged by the root [`Package.swift`](Package.swift)       |
+| [`assets/examples/DemoApp`](assets/examples/DemoApp)                                                                                                     | A sample app that uses the SDK                                                       |
+| [`skills`](skills)                                                                                                                                       | Agent skills for working through annotations and for adding the SDK                  |
 
 Without `pnpm dev`, the page runs `app/web/dist`; `pnpm build` or `pnpm watch` refreshes it. The dev server leaves a token for the host to pass the page, and the page loads from it only when they match, so nothing else on port 38472 can.
 

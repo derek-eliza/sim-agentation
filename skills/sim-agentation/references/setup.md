@@ -2,12 +2,7 @@
 
 ## Connecting the tools
 
-The MCP server is the `sim-agentation` binary, run with `mcp`. It speaks stdio and starts the web server on port 38470 if it isn't running. The SimAgentation plugin for Claude Code, Codex or Cursor configures the server and downloads the binary the first time it starts; Homebrew installs it too (`brew install lcandy2/tap/sim-agentation`). Without the plugin:
-
-```sh
-claude mcp add sim-agentation -- sim-agentation mcp
-codex mcp add sim-agentation -- sim-agentation mcp
-```
+The MCP server is the `sim-agentation` binary, run with `mcp`. It speaks stdio and starts the web server on port 38470 if it isn't running. The SimAgentation plugin for Claude Code, Codex or Cursor configures the server and downloads the binary the first time it starts. Without the plugin, use the server entry in https://github.com/derek-eliza/sim-agentation/raw/refs/heads/main/.cursor-plugin/mcp.json. Homebrew's formula is upstream's release, which lacks this fork's security fixes.
 
 A source build's binary is `app/host/.build/debug/sim-agentation` in the SimAgentation repository.
 
@@ -24,17 +19,17 @@ Adding an MCP server changes the user's configuration, so suggest the command an
 
 ## When something fails
 
-| Symptom | What it means |
-|---|---|
-| No `sim_*` tools | The MCP server isn't configured for this client, or failed to start. The plugin's server says "couldn't be downloaded, and none is installed" when it was offline on first start and no copy is installed. |
-| "No authenticated local host is available" | The MCP server could not connect to the host. If an older host is running, stop it and restart from the same installation as the MCP server. For a source build, run `pnpm start`. |
-| "another agent session is already working on this annotation" | Another session acknowledged it first. Leave it. |
-| `sim_watch` returns "Nothing new yet" | It timed out (about 100 seconds). Call it again to keep waiting. |
-| An annotation has no **Source** line | The app doesn't run the SimAgentationPlus SDK. Search by labels; if the user wants exact source lines, the `sim-agentation-sdk` skill adds the SDK. |
+| Symptom                                                       | What it means                                                                                                                                                                      |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No `sim_*` tools                                              | The MCP server isn't configured for this client, or failed to start. The plugin's server says "couldn't be downloaded" when it was offline on first start.                         |
+| "No authenticated local host is available"                    | The MCP server could not connect to the host. If an older host is running, stop it and restart from the same installation as the MCP server. For a source build, run `pnpm start`. |
+| "another agent session is already working on this annotation" | Another session acknowledged it first. Leave it.                                                                                                                                   |
+| `sim_watch` returns "Nothing new yet"                         | It timed out (about 100 seconds). Call it again to keep waiting.                                                                                                                   |
+| An annotation has no **Source** line                          | The app doesn't run the SimAgentationPlus SDK. Search by labels; if the user wants exact source lines, the `sim-agentation-sdk` skill adds the SDK.                                |
 
 ## Without MCP
 
-The web server has the same data over HTTP, on `http://localhost:38470` unless `SIM_AGENTATION_PORT` says otherwise. Run `sim-agentation pair` in your terminal and enter the password at curl's prompt. Replace `<id>` with the annotation ID for single-annotation requests.
+The web server has the same data over HTTP, on `http://localhost:38470` unless `SIM_AGENTATION_PORT` says otherwise. The user runs the sign-in command from the MCP server's instructions in their own terminal and enters the password at curl's prompt. Replace `<id>` with the annotation ID for single-annotation requests.
 
 ```sh
 curl -s --user sim-agentation 'http://localhost:38470/api/annotations?status=pending'
