@@ -27,7 +27,12 @@ DEFAULT_PRODUCT = "SimAgentationPlus"
 
 
 def load(pbxproj):
-    out = subprocess.run(["plutil", "-convert", "json", "-o", "-", pbxproj], capture_output=True, text=True)
+    out = subprocess.run(
+        ["plutil", "-convert", "json", "-o", "-", pbxproj],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if out.returncode != 0:
         sys.exit(f"plutil could not read {pbxproj}: {out.stderr.strip()}")
     return json.loads(out.stdout)
@@ -43,7 +48,7 @@ def new_id(text, taken):
 
 def block(text, object_id):
     """The span of an object's `{ ... }` body in the file."""
-    m = re.search(r"^\t\t" + object_id + r"\b[^\n]*= \{\n", text, re.M)
+    m = re.search(r"^\t\t" + object_id + r"\b[^\n]*= \{\n", text, re.MULTILINE)
     if not m:
         sys.exit(f"object {object_id} not found in the file")
     end = text.index("\n\t\t};\n", m.end())
@@ -54,7 +59,9 @@ def add_to_list(text, object_id, key, entry):
     """Appends `entry` to the object's `key = ( ... );` list, creating it if needed."""
     start, end = block(text, object_id)
     body = text[start:end]
-    m = re.search(r"^(\t+)" + key + r" = \(\n(.*?)^\1\);", body, re.M | re.S)
+    m = re.search(
+        r"^(\t+)" + key + r" = \(\n(.*?)^\1\);", body, re.MULTILINE | re.DOTALL
+    )
     if m:
         indent = m.group(1) + "\t"
         insert_at = start + m.start(2) + len(m.group(2))
@@ -65,7 +72,11 @@ def add_to_list(text, object_id, key, entry):
     keys = [re.match(r"\t*([A-Za-z]+) =", line) for line in lines]
     position = len(lines)
     for i, k in enumerate(keys):
-        if k and len(k.group(0)) - len(k.group(1)) - 2 == len(indent) and k.group(1) > key:
+        if (
+            k
+            and len(k.group(0)) - len(k.group(1)) - 2 == len(indent)
+            and k.group(1) > key
+        ):
             position = i
             break
     new = [f"{indent}{key} = (", f"{indent}\t{entry},", f"{indent});"]
@@ -81,7 +92,7 @@ def add_section_entry(text, isa, entry):
         return text[:at] + entry + text[at:]
     section = f"\n{begin}{entry}{end_marker}"
     # Sections are sorted by isa; find the first that sorts after this one.
-    for m in re.finditer(r"^/\* Begin (\w+) section \*/\n", text, re.M):
+    for m in re.finditer(r"^/\* Begin (\w+) section \*/\n", text, re.MULTILINE):
         if m.group(1) > isa:
             at = m.start()
             return text[:at] + section.lstrip("\n") + "\n" + text[at:]
@@ -90,11 +101,22 @@ def add_section_entry(text, isa, entry):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("project", help="path to the .xcodeproj")
-    parser.add_argument("--target", required=True, help="the target that links the product (usually the app)")
+    parser.add_argument(
+        "--target",
+        required=True,
+        help="the target that links the product (usually the app)",
+    )
     parser.add_argument("--url", default=DEFAULT_URL)
-    parser.add_argument("--from", dest="minimum", default=DEFAULT_FROM, help="minimum version, up to the next major")
+    parser.add_argument(
+        "--from",
+        dest="minimum",
+        default=DEFAULT_FROM,
+        help="minimum version, up to the next major",
+    )
     parser.add_argument("--product", default=DEFAULT_PRODUCT)
     args = parser.parse_args()
 
@@ -108,7 +130,9 @@ def main():
 
     targets = {objects[t]["name"]: t for t in root.get("targets", [])}
     if args.target not in targets:
-        sys.exit(f"no target {args.target!r}; the project has: {', '.join(sorted(targets))}")
+        sys.exit(
+            f"no target {args.target!r}; the project has: {', '.join(sorted(targets))}"
+        )
     target_id = targets[args.target]
     target = objects[target_id]
 
@@ -116,8 +140,16 @@ def main():
     url = args.url.rstrip("/")
 
     # Already there? Reuse the package reference; add only what's missing.
-    package_id = next((i for i, o in objects.items() if o.get("isa") == "XCRemoteSwiftPackageReference"
-                       and o.get("repositoryURL", "").rstrip("/").removesuffix(".git") == url.removesuffix(".git")), None)
+    package_id = next(
+        (
+            i
+            for i, o in objects.items()
+            if o.get("isa") == "XCRemoteSwiftPackageReference"
+            and o.get("repositoryURL", "").rstrip("/").removesuffix(".git")
+            == url.removesuffix(".git")
+        ),
+        None,
+    )
     for dep in target.get("packageProductDependencies", []):
         if objects[dep].get("productName") == args.product:
             print(f"{args.target} already links {args.product}; nothing to do.")
@@ -130,53 +162,87 @@ def main():
 
     if package_id is None:
         package_id = new_id(text, taken)
-        text = add_section_entry(text, "XCRemoteSwiftPackageReference",
+        text = add_section_entry(
+            text,
+            "XCRemoteSwiftPackageReference",
             f"\t\t{package_id} /* {ref_comment} */ = {{\n"
             f"\t\t\tisa = XCRemoteSwiftPackageReference;\n"
-            f"\t\t\trepositoryURL = \"{url}\";\n"
+            f'\t\t\trepositoryURL = "{url}";\n'
             f"\t\t\trequirement = {{\n"
             f"\t\t\t\tkind = upToNextMajorVersion;\n"
             f"\t\t\t\tminimumVersion = {args.minimum};\n"
             f"\t\t\t}};\n"
-            f"\t\t}};\n")
-        text = add_to_list(text, root_id, "packageReferences", f"{package_id} /* {ref_comment} */")
+            f"\t\t}};\n",
+        )
+        text = add_to_list(
+            text, root_id, "packageReferences", f"{package_id} /* {ref_comment} */"
+        )
 
     product_id = new_id(text, taken)
-    text = add_section_entry(text, "XCSwiftPackageProductDependency",
+    text = add_section_entry(
+        text,
+        "XCSwiftPackageProductDependency",
         f"\t\t{product_id} /* {args.product} */ = {{\n"
         f"\t\t\tisa = XCSwiftPackageProductDependency;\n"
         f"\t\t\tpackage = {package_id} /* {ref_comment} */;\n"
         f"\t\t\tproductName = {args.product};\n"
-        f"\t\t}};\n")
-    text = add_to_list(text, target_id, "packageProductDependencies", f"{product_id} /* {args.product} */")
+        f"\t\t}};\n",
+    )
+    text = add_to_list(
+        text,
+        target_id,
+        "packageProductDependencies",
+        f"{product_id} /* {args.product} */",
+    )
 
     # Link it: the product in the target's Frameworks phase.
-    phases = [p for p in target.get("buildPhases", []) if objects[p].get("isa") == "PBXFrameworksBuildPhase"]
+    phases = [
+        p
+        for p in target.get("buildPhases", [])
+        if objects[p].get("isa") == "PBXFrameworksBuildPhase"
+    ]
     build_file_id = new_id(text, taken)
-    text = add_section_entry(text, "PBXBuildFile",
+    text = add_section_entry(
+        text,
+        "PBXBuildFile",
         f"\t\t{build_file_id} /* {args.product} in Frameworks */ = "
-        f"{{isa = PBXBuildFile; productRef = {product_id} /* {args.product} */; }};\n")
+        f"{{isa = PBXBuildFile; productRef = {product_id} /* {args.product} */; }};\n",
+    )
     if phases:
         phase_id = phases[0]
     else:
         phase_id = new_id(text, taken)
-        text = add_section_entry(text, "PBXFrameworksBuildPhase",
+        text = add_section_entry(
+            text,
+            "PBXFrameworksBuildPhase",
             f"\t\t{phase_id} /* Frameworks */ = {{\n"
             f"\t\t\tisa = PBXFrameworksBuildPhase;\n"
             f"\t\t\tbuildActionMask = 2147483647;\n"
             f"\t\t\tfiles = (\n"
             f"\t\t\t);\n"
             f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n"
-            f"\t\t}};\n")
-        text = add_to_list(text, target_id, "buildPhases", f"{phase_id} /* Frameworks */")
-    text = add_to_list(text, phase_id, "files", f"{build_file_id} /* {args.product} in Frameworks */")
+            f"\t\t}};\n",
+        )
+        text = add_to_list(
+            text, target_id, "buildPhases", f"{phase_id} /* Frameworks */"
+        )
+    text = add_to_list(
+        text, phase_id, "files", f"{build_file_id} /* {args.product} in Frameworks */"
+    )
 
     with open(pbxproj + ".new", "w", encoding="utf-8") as f:
         f.write(text)
-    lint = subprocess.run(["plutil", "-lint", pbxproj + ".new"], capture_output=True, text=True)
+    lint = subprocess.run(
+        ["plutil", "-lint", pbxproj + ".new"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if lint.returncode != 0:
         os.replace(pbxproj + ".new", pbxproj + ".rejected")
-        sys.exit(f"the edited file doesn't parse; left it at project.pbxproj.rejected: {lint.stdout.strip()}")
+        sys.exit(
+            f"the edited file doesn't parse; left it at project.pbxproj.rejected: {lint.stdout.strip()}"
+        )
     os.replace(pbxproj + ".new", pbxproj)
     print(f"Added {args.product} ({url}, from {args.minimum}) to {args.target}.")
     print("Next: xcodebuild -resolvePackageDependencies, then build.")
