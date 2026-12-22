@@ -15,7 +15,7 @@ Everything in the SDK compiles out of Release builds: `.simAgentation()` and `.s
 |                    |                                                                               |
 | ------------------ | ----------------------------------------------------------------------------- |
 | Package URL        | `https://github.com/derek-eliza/sim-agentation`                               |
-| Version            | from `0.2.3-fork.1` (up to next major)                                        |
+| Version            | from `0.2.3-fork.2` (up to next major)                                        |
 | Package identity   | `sim-agentation`                                                              |
 | Product and module | `SimAgentationPlus` (the package's only library)                              |
 | Platforms          | iOS and iPadOS 17, Mac Catalyst 17, macOS 14, tvOS 17, watchOS 10, visionOS 1 |
@@ -35,7 +35,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 
   ```swift
   dependencies: [
-      .package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.1"),
+      .package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.2"),
   ],
   // in the feature target:
   .target(name: "AppFeature", dependencies: [
@@ -51,7 +51,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
   packages:
     sim-agentation:
       url: https://github.com/derek-eliza/sim-agentation
-      from: 0.2.3-fork.1
+      from: 0.2.3-fork.2
   targets:
     App:
       dependencies:
@@ -65,7 +65,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 
   ```sh
   python3 <this skill>/scripts/add_package.py App.xcodeproj --target App \
-    --url https://github.com/derek-eliza/sim-agentation --from 0.2.3-fork.1
+    --url https://github.com/derek-eliza/sim-agentation --from 0.2.3-fork.2
   xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
   ```
 
