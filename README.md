@@ -63,7 +63,13 @@ pnpm start    # app/host/.build/debug/sim-agentation serve --open
 
 `app/scripts/package.sh` builds the release tarball the plugins install.
 
-The page opens on http://localhost:38470 and asks you to sign in. Ask your agent for the sign-in command, or cancel the browser's prompt and the page shows it. Run it in your terminal, approve it with Touch ID or your Mac's password, then enter the username `sim-agentation` and the password it shows. Sign in again after the host restarts. Once signed in, pick a simulator on the left. A simulator that is shut down shows a **Start** button.
+The page opens on http://localhost:38470. The first time, click **Keep me signed in** and approve with Touch ID or your Mac's password. That browser then stays signed in on this Mac, through restarts and updates, on any port. **Just this time** signs in a guest until the host restarts. Once signed in, pick a simulator on the left. A simulator that is shut down shows a **Start** button.
+
+To sign out, use **Sign Out** in the inspector's info tab, or run `sim-agentation sign-out` to forget every browser you've kept signed in.
+
+Safari, Chrome and other Chromium browsers can stay signed in. In any other browser, and on Linux, sign in with a password: ask your agent for the sign-in command (`app/host/.build/debug/sim-agentation pair` for a source build), run it in your terminal and enter the password it shows with the username `sim-agentation`. The password changes when the host restarts.
+
+After a restart, annotations saved earlier wait on the page until you click **Send to Agent**, so your agent only acts on notes you've checked.
 
 > [!TIP]
 > While `pnpm start` runs, `pnpm dev` adds hot reload: the page on 38470 loads the UI from the Vite dev server on 38472, so edits show up without a reload.
