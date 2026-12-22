@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 DEFAULT_URL = "https://github.com/derek-eliza/sim-agentation"
-DEFAULT_FROM = "0.2.3-fork.2"
+DEFAULT_FROM = "0.2.3-fork.3"
 DEFAULT_PRODUCT = "SimAgentationPlus"
 
 

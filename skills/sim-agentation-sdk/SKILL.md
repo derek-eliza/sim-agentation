@@ -1,5 +1,4 @@
 ---
-
 name: sim-agentation-sdk
 description: Add the SimAgentationPlus SDK to an Apple app, so the annotations a user draws in SimAgentation carry the exact Swift file and line of each tagged view, the app's real view tree and its bundle ID. Covers adding the Swift package (Package.swift, XcodeGen, Tuist or a plain .xcodeproj), starting the inspector with .simAgentation(), and choosing where .simTag() goes. Use this whenever the user wants to install, integrate or set up SimAgentationPlus or "the SimAgentation SDK", asks why their annotations have no Source line or how to make selections more precise, mentions .simTag() or .simAgentation(), or wants more views tagged in an app that already has the SDK.
 ---
@@ -15,7 +14,7 @@ Everything in the SDK compiles out of Release builds: `.simAgentation()` and `.s
 |                    |                                                                               |
 | ------------------ | ----------------------------------------------------------------------------- |
 | Package URL        | `https://github.com/derek-eliza/sim-agentation`                               |
-| Version            | from `0.2.3-fork.2` (up to next major)                                        |
+| Version            | from `0.2.3-fork.3` (up to next major)                                        |
 | Package identity   | `sim-agentation`                                                              |
 | Product and module | `SimAgentationPlus` (the package's only library)                              |
 | Platforms          | iOS and iPadOS 17, Mac Catalyst 17, macOS 14, tvOS 17, watchOS 10, visionOS 1 |
@@ -35,7 +34,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 
   ```swift
   dependencies: [
-      .package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.2"),
+      .package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.3"),
   ],
   // in the feature target:
   .target(name: "AppFeature", dependencies: [
@@ -51,7 +50,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
   packages:
     sim-agentation:
       url: https://github.com/derek-eliza/sim-agentation
-      from: 0.2.3-fork.2
+      from: 0.2.3-fork.3
   targets:
     App:
       dependencies:
@@ -65,7 +64,7 @@ Link the product into the module that contains the SwiftUI or UIKit views you'll
 
   ```sh
   python3 <this skill>/scripts/add_package.py App.xcodeproj --target App \
-    --url https://github.com/derek-eliza/sim-agentation --from 0.2.3-fork.2
+    --url https://github.com/derek-eliza/sim-agentation --from 0.2.3-fork.3
   xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
   ```
 
@@ -133,6 +132,7 @@ A SwiftUI view hosted in UIKit is tagged on the SwiftUI side: `UIHostingControll
    ```
 
    Only tags on screen are listed, so open the screens you tagged.
+
 3. In SimAgentation, the header reads `Frozen · SDK` in Design Mode when the app in front has the SDK, and annotations gain **Source** lines.
 
 If nothing answers on 38471, the inspector didn't start: check that `.simAgentation()` is on a view that appears, that the build is Debug, and that no other app holds the port. If the inspector answers but annotations have no **Source** lines, SimAgentation and the SDK are from different releases: update both.

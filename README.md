@@ -227,7 +227,7 @@ It builds for every Apple platform: iOS and iPadOS 17, Mac Catalyst 17, macOS 14
 In Xcode, choose **File > Add Package Dependencies**, enter `https://github.com/derek-eliza/sim-agentation`, and add SimAgentationPlus, the package's one library, to your app target. In a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.2"),
+.package(url: "https://github.com/derek-eliza/sim-agentation", from: "0.2.3-fork.3"),
 // in your target's dependencies:
 .product(name: "SimAgentationPlus", package: "sim-agentation"),
 ```

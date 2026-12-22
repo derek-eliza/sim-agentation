@@ -3,7 +3,7 @@ import Foundation
 /// Settings from the environment.
 enum Config {
     /// This release. The release workflow checks its tag against it.
-    static let version = "0.2.3-fork.2"
+    static let version = "0.2.3-fork.3"
 
     static let environment = ProcessInfo.processInfo.environment
 
