@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the plugin manifests for Claude Code, Codex and Cursor.
+"""Writes the plugin manifests for Claude Code, Codex and Cursor, and the
+SDK helper's default version.
 
 Each plugin carries the skills in skills/, the MCP server, and through the
 server's launcher (app/scripts/mcp-launch.sh, written inline: no agent
@@ -146,6 +147,16 @@ for path, data in files.items():
         if "--check" not in sys.argv:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text)
+
+sdk_helper = "skills/sim-agentation-sdk/scripts/add_package.py"
+sdk_default = f'DEFAULT_FROM = "{version}"'
+sdk_source = (root / sdk_helper).read_text()
+if sdk_default not in sdk_source:
+    stale.append(sdk_helper)
+    if "--check" not in sys.argv:
+        (root / sdk_helper).write_text(
+            re.sub(r'DEFAULT_FROM = "[^"]+"', sdk_default, sdk_source)
+        )
 
 if "--check" in sys.argv and stale:
     sys.exit("Out of date (run app/scripts/plugins.py): " + ", ".join(stale))
