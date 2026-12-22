@@ -20,7 +20,6 @@ final class ChromeService: @unchecked Sendable {
     private var plists: [String: Task<JSON, Error>] = [:]
     private var pdfSizes: [String: Task<CGSize, Error>] = [:]
     private var deviceTypes: Task<[String: String], Error>? // identifier → bundle path
-    private var deviceTypeOf: (at: Date, map: Task<[String: String], Error>)? // udid → identifier
     private var chromes: [String: Task<JSON, Error>] = [:] // by udid
 
     init(cache: String) {
@@ -71,21 +70,11 @@ final class ChromeService: @unchecked Sendable {
         return try await task.value
     }
 
-    private func deviceTypeIds() async throws -> [String: String] {
+    private func deviceType(of udid: String) async throws -> String? {
         // From the CoreSimulator list the page shows (simctl, under whichever
         // Xcode is selected, can see another set and miss a listed device, its
-        // mask then not found); devices come and go, so read again every 30 s.
-        let task: Task<[String: String], Error> = lock.withLock {
-            if let cached = deviceTypeOf, Date().timeIntervalSince(cached.at) <= 30 { return cached.map }
-            let task = Task {
-                try await blocking {
-                    Dictionary(Simulators.shared.all().map { ($0.udid, $0.deviceType) }, uniquingKeysWith: { first, _ in first })
-                }
-            }
-            deviceTypeOf = (Date(), task)
-            return task
-        }
-        return try await task.value
+        // mask then not found).
+        try await blocking { Simulators.shared.find(udid)?.deviceType }
     }
 
     // MARK: - panels
@@ -109,7 +98,7 @@ final class ChromeService: @unchecked Sendable {
     /// (its cover and its unfolded panel); every other device one, or none
     /// listed (Xcode 26 and older).
     func panels(for udid: String) async throws -> [Panel] {
-        guard let typeId = try await deviceTypeIds()[udid], let bundle = try await bundlePaths()[typeId] else { return [] }
+        guard let typeId = try await deviceType(of: udid), let bundle = try await bundlePaths()[typeId] else { return [] }
         let caps = try? await plist(Path.join(bundle, "Contents/Resources/capabilities.plist"))
         return Self.integratedDisplays(caps).compactMap { d -> Panel? in
             guard let name = d["deviceName"]?.stringValue else { return nil }
@@ -158,7 +147,7 @@ final class ChromeService: @unchecked Sendable {
     }
 
     private func resolve(_ udid: String, panel: String?) async throws -> JSON {
-        guard let typeId = try await deviceTypeIds()[udid] else { throw ChromeError("no simulator with udid \(udid)") }
+        guard let typeId = try await deviceType(of: udid) else { throw ChromeError("no simulator with udid \(udid)") }
         guard let bundle = try await bundlePaths()[typeId] else { throw ChromeError("no device type \(typeId)") }
         let profile = try await plist(Path.join(bundle, "Contents/Resources/profile.plist"))
         let display = try await display(panel, bundle: bundle)
@@ -299,7 +288,7 @@ final class ChromeService: @unchecked Sendable {
     /// The screen's framebuffer mask. It is already at device pixels, so 1×
     /// of its page size is native resolution.
     func maskImage(udid: String, panel: String? = nil) async throws -> String? {
-        guard let typeId = try await deviceTypeIds()[udid], let bundle = try await bundlePaths()[typeId] else { return nil }
+        guard let typeId = try await deviceType(of: udid), let bundle = try await bundlePaths()[typeId] else { return nil }
         let profile = try await plist(Path.join(bundle, "Contents/Resources/profile.plist"))
         let display = try await display(panel, bundle: bundle)
         let name = JS.string((display?["framebufferMaskIdentifier"] ?? profile["framebufferMask"]).flatMap { $0.isNull ? nil : $0 } ?? .string(""))
